@@ -10,6 +10,18 @@
         if (bytes < 1024 * 1024) return $"{bytes / 1024.0:0.#} KB";
         return $"{bytes / (1024.0 * 1024.0):0.##} MB";
     }
+
+    bool IsImage(Recipts_Verification.Models.BankDetailsAttachment attachment)
+    {
+        var contentType = attachment.ContentType ?? string.Empty;
+        if (contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var ext = System.IO.Path.GetExtension(attachment.OriginalFileName);
+        return ext is ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".bmp";
+    }
 }
 
 <section class="form-section form-section--lined @(editable ? "form-section--editable" : null)">
@@ -27,6 +39,20 @@
 
                 @if (attachment is not null)
                 {
+                    @if (IsImage(attachment))
+                    {
+                        <div class="attachment-slot__preview">
+                            <a asp-action="ViewAttachment"
+                               asp-route-id="@Model.BankDetailsId"
+                               asp-route-attachmentId="@attachment.AttachmentId"
+                               target="_blank"
+                               rel="noopener">
+                                <img src="@Url.Action("ViewAttachment", new { id = Model.BankDetailsId, attachmentId = attachment.AttachmentId })"
+                                     alt="@attachment.OriginalFileName"
+                                     class="attachment-slot__image" />
+                            </a>
+                        </div>
+                    }
                     <div class="attachment-slot__file">
                         <a asp-action="DownloadAttachment"
                            asp-route-id="@Model.BankDetailsId"

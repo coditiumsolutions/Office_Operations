@@ -6,9 +6,9 @@
         <input asp-for="ConfigKey" class="form-control" />
         <span asp-validation-for="ConfigKey" class="text-danger"></span>
     </div>
-    <div class="form-group">
+    <div class="form-group form-group--wide">
         <label asp-for="ConfigValue"></label>
-        <input asp-for="ConfigValue" class="form-control" />
+        <textarea asp-for="ConfigValue" class="form-control config-value-input" rows="8"></textarea>
         <span asp-validation-for="ConfigValue" class="text-danger"></span>
     </div>
     <div class="form-group">

@@ -81,8 +81,8 @@ public class ReceiptsController : Controller
             Page = Math.Max(1, page),
             PageSize = 20,
             TotalCount = totalCount,
-            Projects = await _repository.GetProjectsAsync(cancellationToken),
-            Banks = await _repository.GetBanksAsync(cancellationToken)
+            Projects = await GetConfiguredProjectsAsync(cancellationToken),
+            Banks = await GetConfiguredBanksAsync(cancellationToken)
         };
 
         return View(model);
@@ -528,6 +528,30 @@ public class ReceiptsController : Controller
         return PhysicalFile(fullPath, contentType, attachment.OriginalFileName);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> ViewAttachment(
+        int id,
+        int attachmentId,
+        CancellationToken cancellationToken = default)
+    {
+        var attachment = await _attachmentsRepository.GetByIdAsync(attachmentId, cancellationToken);
+        if (attachment is null || attachment.BankDetailsId != id)
+        {
+            return NotFound();
+        }
+
+        var fullPath = Path.Combine(GetAttachmentFolder(id), attachment.StoredFileName);
+        if (!System.IO.File.Exists(fullPath))
+        {
+            return NotFound();
+        }
+
+        var contentType = string.IsNullOrWhiteSpace(attachment.ContentType)
+            ? "application/octet-stream"
+            : attachment.ContentType;
+        return PhysicalFile(fullPath, contentType);
+    }
+
     private string GetAttachmentFolder(int bankDetailsId)
     {
         return Path.Combine(_environment.ContentRootPath, "App_Data", "attachments", bankDetailsId.ToString());
@@ -621,8 +645,8 @@ public class ReceiptsController : Controller
         string? currentAccountHead = null,
         string? currentEntryType = null)
     {
-        var projects = await _repository.GetProjectsAsync(cancellationToken);
-        var banks = await _repository.GetBanksAsync(cancellationToken);
+        var projects = await GetConfiguredProjectsAsync(cancellationToken);
+        var banks = await GetConfiguredBanksAsync(cancellationToken);
         var verificationSources = (await _configurationsRepository.GetListValuesByKeyAsync(
             "VerificationSource",
             cancellationToken)).ToList();
@@ -656,5 +680,27 @@ public class ReceiptsController : Controller
         ViewBag.VerificationSources = new SelectList(verificationSources);
         ViewBag.AccountHeads = new SelectList(accountHeads);
         ViewBag.EntryTypes = new SelectList(entryTypes);
+    }
+
+    private async Task<IReadOnlyList<LookupItem>> GetConfiguredBanksAsync(CancellationToken cancellationToken)
+    {
+        var bankNames = await _configurationsRepository.GetListValuesByKeyAsync("Banks", cancellationToken);
+        if (bankNames.Count == 0)
+        {
+            return await _repository.GetBanksAsync(cancellationToken);
+        }
+
+        return await _repository.GetBanksFromConfigNamesAsync(bankNames, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<LookupItem>> GetConfiguredProjectsAsync(CancellationToken cancellationToken)
+    {
+        var projectNames = await _configurationsRepository.GetListValuesByKeyAsync("Projects", cancellationToken);
+        if (projectNames.Count == 0)
+        {
+            return await _repository.GetProjectsAsync(cancellationToken);
+        }
+
+        return await _repository.GetProjectsFromConfigNamesAsync(projectNames, cancellationToken);
     }
 }

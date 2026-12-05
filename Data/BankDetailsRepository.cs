@@ -705,10 +705,122 @@ VALUES (
         return await GetLookupsAsync(sql, "ProjectId", "ProjectName", cancellationToken);
     }
 
+    /// <summary>
+    /// Returns projects in Configurations order. Creates missing dbo.Projects rows so ProjectId FKs stay valid.
+    /// </summary>
+    public async Task<IReadOnlyList<LookupItem>> GetProjectsFromConfigNamesAsync(
+        IReadOnlyList<string> configProjectNames,
+        CancellationToken cancellationToken = default)
+    {
+        if (configProjectNames.Count == 0)
+        {
+            return Array.Empty<LookupItem>();
+        }
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        var existing = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        await using (var listCmd = new SqlCommand(
+            "SELECT ProjectId, ProjectName FROM dbo.Projects;", connection))
+        await using (var reader = await listCmd.ExecuteReaderAsync(cancellationToken))
+        {
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                existing[reader.GetString(1)] = reader.GetInt32(0);
+            }
+        }
+
+        var result = new List<LookupItem>();
+        foreach (var rawName in configProjectNames)
+        {
+            var name = rawName.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                continue;
+            }
+
+            if (!existing.TryGetValue(name, out var projectId))
+            {
+                var code = name.Length <= 20 ? name : name[..20];
+                const string insertSql = @"
+INSERT INTO dbo.Projects (ProjectCode, ProjectName, IsActive)
+OUTPUT INSERTED.ProjectId
+VALUES (@ProjectCode, @ProjectName, 1);";
+
+                await using var insertCmd = new SqlCommand(insertSql, connection);
+                insertCmd.Parameters.Add(new SqlParameter("@ProjectCode", code));
+                insertCmd.Parameters.Add(new SqlParameter("@ProjectName", name));
+                projectId = Convert.ToInt32(await insertCmd.ExecuteScalarAsync(cancellationToken));
+                existing[name] = projectId;
+            }
+
+            result.Add(new LookupItem { Id = projectId, Name = name });
+        }
+
+        return result;
+    }
+
     public async Task<IReadOnlyList<LookupItem>> GetBanksAsync(CancellationToken cancellationToken = default)
     {
         const string sql = "SELECT BankId, BankName FROM dbo.Banks WHERE IsActive = 1 ORDER BY BankName;";
         return await GetLookupsAsync(sql, "BankId", "BankName", cancellationToken);
+    }
+
+    /// <summary>
+    /// Returns banks in Configurations order. Creates missing dbo.Banks rows so BankId FKs stay valid.
+    /// </summary>
+    public async Task<IReadOnlyList<LookupItem>> GetBanksFromConfigNamesAsync(
+        IReadOnlyList<string> configBankNames,
+        CancellationToken cancellationToken = default)
+    {
+        if (configBankNames.Count == 0)
+        {
+            return Array.Empty<LookupItem>();
+        }
+
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync(cancellationToken);
+
+        var existing = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        await using (var listCmd = new SqlCommand(
+            "SELECT BankId, BankName FROM dbo.Banks;", connection))
+        await using (var reader = await listCmd.ExecuteReaderAsync(cancellationToken))
+        {
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                existing[reader.GetString(1)] = reader.GetInt32(0);
+            }
+        }
+
+        var result = new List<LookupItem>();
+        foreach (var rawName in configBankNames)
+        {
+            var name = rawName.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                continue;
+            }
+
+            if (!existing.TryGetValue(name, out var bankId))
+            {
+                var code = name.Length <= 20 ? name : name[..20];
+                const string insertSql = @"
+INSERT INTO dbo.Banks (BankCode, BankName, IsActive)
+OUTPUT INSERTED.BankId
+VALUES (@BankCode, @BankName, 1);";
+
+                await using var insertCmd = new SqlCommand(insertSql, connection);
+                insertCmd.Parameters.Add(new SqlParameter("@BankCode", code));
+                insertCmd.Parameters.Add(new SqlParameter("@BankName", name));
+                bankId = Convert.ToInt32(await insertCmd.ExecuteScalarAsync(cancellationToken));
+                existing[name] = bankId;
+            }
+
+            result.Add(new LookupItem { Id = bankId, Name = name });
+        }
+
+        return result;
     }
 
     private async Task<IReadOnlyList<(int Id, string Code, string Name)>> GetBanksDetailedAsync(CancellationToken cancellationToken)
