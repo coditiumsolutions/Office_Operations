@@ -1,0 +1,37 @@
+# Build
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+appsettings.json
+appsettings.Development.json
+*.local.json
+**/secrets.json
+**/credentials.json
+
+# Runtime / uploads
+App_Data/
+**/App_Data/
+
+# Publish / archive dumps
+live_receipt/
+live_receipt.rar
+*.rar
+*.zip
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+*.swp
+*~

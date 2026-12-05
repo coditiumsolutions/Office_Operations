@@ -1,0 +1,98 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+
+<div class="form-grid">
+    <div class="form-group">
+        <label asp-for="ProjectId"></label>
+        <select asp-for="ProjectId" class="form-select" asp-items="ViewBag.Projects">
+            <option value="">Select project</option>
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="BankId"></label>
+        <select asp-for="BankId" class="form-select" asp-items="ViewBag.Banks">
+            <option value="">Select bank</option>
+        </select>
+        <span asp-validation-for="BankId" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="ReceiptDate"></label>
+        <input asp-for="ReceiptDate" class="form-control" type="date" />
+        <span asp-validation-for="ReceiptDate" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="SourceType"></label>
+        <input asp-for="SourceType" class="form-control" />
+        <span asp-validation-for="SourceType" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="BankAppName"></label>
+        <input asp-for="BankAppName" class="form-control" />
+        <span asp-validation-for="BankAppName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="BankAppNo"></label>
+        <input asp-for="BankAppNo" class="form-control" />
+        <span asp-validation-for="BankAppNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="BankRegNo"></label>
+        <input asp-for="BankRegNo" class="form-control" />
+        <span asp-validation-for="BankRegNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="AccountNo"></label>
+        <input asp-for="AccountNo" class="form-control" />
+        <span asp-validation-for="AccountNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="AccountRefNo"></label>
+        <input asp-for="AccountRefNo" class="form-control" />
+        <span asp-validation-for="AccountRefNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="BankProjectName"></label>
+        <input asp-for="BankProjectName" class="form-control" />
+        <span asp-validation-for="BankProjectName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="ChallanNo"></label>
+        <input asp-for="ChallanNo" class="form-control" />
+        <span asp-validation-for="ChallanNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="DSNo"></label>
+        <input asp-for="DSNo" class="form-control" />
+        <span asp-validation-for="DSNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="InstrumentNo"></label>
+        <input asp-for="InstrumentNo" class="form-control" />
+        <span asp-validation-for="InstrumentNo" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Debit"></label>
+        <input asp-for="Debit" class="form-control" />
+        <span asp-validation-for="Debit" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Credit"></label>
+        <input asp-for="Credit" class="form-control" />
+        <span asp-validation-for="Credit" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="SourceSystem"></label>
+        <input asp-for="SourceSystem" class="form-control" />
+        <span asp-validation-for="SourceSystem" class="text-danger"></span>
+    </div>
+    <div class="form-group form-group--wide">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="form-group form-group--wide">
+        <label asp-for="Remarks"></label>
+        <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Remarks" class="text-danger"></span>
+    </div>
+</div>

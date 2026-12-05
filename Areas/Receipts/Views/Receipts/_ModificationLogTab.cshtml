@@ -1,0 +1,76 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    string Display(string? value) => string.IsNullOrWhiteSpace(value) ? "(empty)" : value;
+}
+
+<section class="form-section form-section--lined">
+    <div class="form-section__header">
+        <h2 class="form-section__title">6. Modification Log</h2>
+    </div>
+
+    @if (Model.UpdatedAt.HasValue || Model.ModificationLogs.Count > 0)
+    {
+        <p class="attachments-hint">
+            This record has been modified
+            @if (Model.UpdatedAt.HasValue)
+            {
+                <text>— last update @Model.UpdatedAt.Value.ToString("dd-MMM-yyyy HH:mm")</text>
+            }
+            .
+        </p>
+    }
+    else
+    {
+        <p class="attachments-hint">No modifications recorded yet.</p>
+    }
+
+    @if (Model.ModificationLogs.Count == 0)
+    {
+        <div class="attachment-slot__empty">No log entries.</div>
+    }
+    else
+    {
+        <div class="mod-log-table-wrap">
+            <table class="mod-log-table">
+                <thead>
+                    <tr>
+                        <th>When</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Changed Fields</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var entry in Model.ModificationLogs)
+                {
+                    <tr>
+                        <td>@entry.EventTime.ToString("dd-MMM-yyyy HH:mm:ss")</td>
+                        <td>@(string.IsNullOrWhiteSpace(entry.UserName) ? "-" : entry.UserName)</td>
+                        <td>@entry.EventType</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(entry.Description))
+                            {
+                                <div class="mod-log-desc">@entry.Description</div>
+                            }
+                            @if (entry.FieldChanges.Count > 0)
+                            {
+                                <ul class="mod-log-fields">
+                                    @foreach (var change in entry.FieldChanges)
+                                    {
+                                        <li>
+                                            <span class="mod-log-field">@change.Field</span>:
+                                            <span class="mod-log-old">@Display(change.OldValue)</span>
+                                            →
+                                            <span class="mod-log-new">@Display(change.NewValue)</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

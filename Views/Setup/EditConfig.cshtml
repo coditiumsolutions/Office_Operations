@@ -1,0 +1,33 @@
+@model Recipts_Verification.Models.ConfigFormModel
+@{
+    ViewData["Title"] = $"Edit Config #{Model.Id}";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Edit Config #@Model.Id</h1>
+        <p class="page-subtitle">Update configuration details</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Configs">Back to List</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<form asp-action="EditConfig" method="post" class="form-panel">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_ConfigForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a class="btn btn-outline-secondary" asp-action="Configs">Cancel</a>
+        <a class="btn btn-outline-danger" asp-action="DeleteConfig" asp-route-id="@Model.Id">Delete</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

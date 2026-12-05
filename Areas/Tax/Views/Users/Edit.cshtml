@@ -1,0 +1,33 @@
+@model Recipts_Verification.Models.UserFormModel
+@{
+    ViewData["Title"] = $"Edit User #{Model.UserId}";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Edit User #@Model.UserId</h1>
+        <p class="page-subtitle">Update user account details</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="EditUsers">Back to List</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<form asp-action="Edit" method="post" class="form-panel">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="UserId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_UserForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a class="btn btn-outline-secondary" asp-action="EditUsers">Cancel</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.UserId">Delete</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

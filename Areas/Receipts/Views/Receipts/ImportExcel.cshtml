@@ -1,0 +1,83 @@
+@model Recipts_Verification.Models.ExcelImportFormModel
+@{
+    ViewData["Title"] = "Import Excel";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Import Excel</h1>
+        <p class="page-subtitle">Upload bank statement Excel using the software filed template</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to Receipts</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (TempData["Warning"] is string warning)
+{
+    <div class="alert alert-warning">@warning</div>
+}
+
+<form asp-action="ImportExcel" method="post" enctype="multipart/form-data" class="form-panel">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-grid">
+        <div class="form-group">
+            <label asp-for="File"></label>
+            <input asp-for="File" type="file" accept=".xlsx" class="form-control" />
+            <span asp-validation-for="File" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Import Excel</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+<section class="form-section form-section--lined" style="margin-top:1.25rem;">
+    <h2 class="form-section__title">Expected Excel Columns</h2>
+    <div class="form-rows">
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Value Date</span>
+            <span class="form-row__value">Receipt Date</span>
+            <span class="form-row__label">Reg No</span>
+            <span class="form-row__value">Bank Reg No</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Application no</span>
+            <span class="form-row__value">App No</span>
+            <span class="form-row__label">Customer Name</span>
+            <span class="form-row__value">Name</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Challan No</span>
+            <span class="form-row__value">Challan No</span>
+            <span class="form-row__label">Cheque Inst. No.</span>
+            <span class="form-row__value">Instrument No</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Debit / Credit</span>
+            <span class="form-row__value">Amounts</span>
+            <span class="form-row__label">Bank Name / Acct no</span>
+            <span class="form-row__value">Bank + Account No</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Project</span>
+            <span class="form-row__value">Matched from Excel to Projects</span>
+            <span class="form-row__label">Narration 1-5</span>
+            <span class="form-row__value">Description</span>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

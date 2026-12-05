@@ -1,0 +1,45 @@
+@model Recipts_Verification.Models.LoginViewModel
+@{
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+    ViewData["Title"] = "Receipt Verification Login";
+    ViewData["LoginBodyClass"] = "login-body login-body--receipt";
+    ViewData["LoginTitle"] = "Receipt Verification";
+}
+
+<div class="login-card login-card--receipt">
+    <div class="login-card__header">
+        <p class="login-card__brand">Bahria Town Karachi</p>
+        <h1>Receipt Verification</h1>
+    </div>
+
+    <form asp-action="Login" method="post" class="login-card__form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+        <input type="hidden" asp-for="Module" value="@AppModules.ReceiptVerification" />
+        <div asp-validation-summary="ModelOnly" class="text-danger login-error"></div>
+
+        <div class="form-group">
+            <label asp-for="UserName"></label>
+            <input asp-for="UserName" class="form-control" autocomplete="username" autofocus />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+        <a class="login-back-link" asp-action="Login">← Choose another module</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,27 @@
+@model Recipts_Verification.Models.ConfigFormModel
+@{
+    ViewData["Title"] = "Add Config";
+    ViewData["NavSection"] = "Setup";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Add Config</h1>
+        <p class="page-subtitle">Create a new configuration entry</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-area="Receipts" asp-controller="Setup" asp-action="Configs">Back to Configs</a>
+</div>
+
+<form asp-area="Receipts" asp-controller="Setup" asp-action="CreateConfig" method="post" class="form-panel">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_ConfigForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add Config</button>
+        <a class="btn btn-outline-secondary" asp-area="Receipts" asp-controller="Setup" asp-action="Configs">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

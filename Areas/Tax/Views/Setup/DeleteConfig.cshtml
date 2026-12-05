@@ -1,0 +1,33 @@
+@model Recipts_Verification.Models.ConfigFormModel
+@{
+    ViewData["Title"] = $"Remove Config #{Model.Id}";
+    ViewData["NavSection"] = "Setup";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Remove Config #@Model.Id</h1>
+        <p class="page-subtitle">This will permanently remove the configuration</p>
+    </div>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="detail-card">
+    <dl>
+        <div><dt>Config Key</dt><dd>@Model.ConfigKey</dd></div>
+        <div><dt>Config Value</dt><dd>@Model.ConfigValue</dd></div>
+        <div><dt>Status</dt><dd>@(Model.IsActive ? "Active" : "Inactive")</dd></div>
+    </dl>
+</div>
+
+<div class="form-actions">
+    <form asp-area="Tax" asp-controller="Setup" asp-action="DeleteConfig" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">Remove Config</button>
+    </form>
+    <a class="btn btn-outline-secondary" asp-area="Tax" asp-controller="Setup" asp-action="Configs">Cancel</a>
+</div>

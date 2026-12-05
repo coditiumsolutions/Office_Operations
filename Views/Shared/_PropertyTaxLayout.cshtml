@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Property Tax</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Recipts_Verification.styles.css" asp-append-version="true" />
+</head>
+<body class="app-body app-body--property-tax">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+        var navSection = currentController switch
+        {
+            "PropertyTax" => "Dashboard",
+            "Users" => "Users",
+            _ => ViewData["NavSection"] as string ?? "Dashboard"
+        };
+    }
+    <header class="app-header">
+        <nav class="top-navbar top-navbar--primary" aria-label="Primary">
+            <div class="top-navbar__inner">
+                <a class="top-navbar__brand" asp-controller="PropertyTax" asp-action="Index">
+                    Bahria Town Karachi — Property Tax
+                </a>
+                <div class="top-navbar__actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="top-navbar__user">Property Tax</span>
+                        <span class="top-navbar__user">@(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name)</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-logout">Logout</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </nav>
+
+        <nav class="top-navbar top-navbar--secondary" aria-label="Secondary">
+            <div class="top-navbar__inner">
+                <ul class="top-navbar__links">
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Dashboard" ? "is-active" : "")"
+                           asp-controller="PropertyTax" asp-action="Index">Dashboard</a>
+                    </li>
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Users" ? "is-active" : "")"
+                           asp-controller="Users" asp-action="AddUsers">Users</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-shell">
+        <aside class="side-navbar side-navbar--property-tax" aria-label="Property Tax Sidebar">
+            <nav class="side-navbar__nav">
+                @if (navSection == "Dashboard")
+                {
+                    <div class="side-navbar__section">Property Tax</div>
+                    <a class="side-navbar__link @(currentController == "PropertyTax" && currentAction == "Index" ? "is-active" : "")"
+                       asp-controller="PropertyTax" asp-action="Index">
+                        Overview
+                    </a>
+                }
+                else if (navSection == "Users")
+                {
+                    <div class="side-navbar__section">Users</div>
+                    <a class="side-navbar__link @(currentAction == "AddUsers" ? "is-active" : "")"
+                       asp-controller="Users" asp-action="AddUsers">
+                        Add Users
+                    </a>
+                    <a class="side-navbar__link @(currentAction == "EditUsers" ? "is-active" : "")"
+                       asp-controller="Users" asp-action="EditUsers">
+                        Edit users
+                    </a>
+                }
+            </nav>
+        </aside>
+
+        <div class="app-content">
+            <main role="main" class="app-main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                &copy; 2026 - Property Tax : Bahria Town Karachi
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

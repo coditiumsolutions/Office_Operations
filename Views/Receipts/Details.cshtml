@@ -1,0 +1,192 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    ViewData["Title"] = $"Receipt #{Model.BankDetailsId}";
+    var statusClass = string.Equals(Model.VerificationStatus, "Verified", StringComparison.OrdinalIgnoreCase)
+        ? "badge-verified"
+        : "badge-unverified";
+    string Val(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Receipt #@Model.BankDetailsId</h1>
+        <p class="page-subtitle">
+            Verification details
+            <span class="status-badge @statusClass">@(Model.VerificationStatus ?? "Unverified")</span>
+        </p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<section class="form-section form-section--lined">
+    <div class="form-section__header">
+        <h2 class="form-section__title">1. Verification By Audit</h2>
+        <div class="form-section__status">
+            <span>Status</span>
+            <span class="status-badge @statusClass">@(Model.VerificationStatus ?? "Unverified")</span>
+        </div>
+        <div class="form-section__actions">
+            <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.BankDetailsId">Edit Record</a>
+            <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@Model.BankDetailsId">Delete</a>
+        </div>
+    </div>
+    <div class="form-rows">
+        <div class="form-row form-row--4">
+            <span class="form-row__label">DS No</span>
+            <span class="form-row__value">@Val(Model.DSNo)</span>
+            <span class="form-row__label">Instrument No</span>
+            <span class="form-row__value">@Val(Model.InstrumentNo)</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Verification Source</span>
+            <span class="form-row__value">@Val(Model.VerificationDataSource)</span>
+            <span class="form-row__label">Entry Type</span>
+            <span class="form-row__value">@Val(Model.EntryType)</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Account Head</span>
+            <span class="form-row__value">@Val(Model.AccountHead)</span>
+            <span class="form-row__label">Installment No</span>
+            <span class="form-row__value">@Val(Model.AllocationInstallmentNo)</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Project</span>
+            <span class="form-row__value">@Val(Model.ProjectName)</span>
+            <span class="form-row__label">Name</span>
+            <span class="form-row__value">@Val(Model.BankAppName)</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Reg No</span>
+            <span class="form-row__value">@Val(Model.BankRegNo)</span>
+            <span class="form-row__label">App No</span>
+            <span class="form-row__value">@Val(Model.BankAppNo)</span>
+        </div>
+        <div class="form-row">
+            <span class="form-row__label">Comments</span>
+            <span class="form-row__value">@Val(Model.VerificationNotes)</span>
+        </div>
+        <div class="form-row">
+            <span class="form-row__label">Add Method</span>
+            <span class="form-row__value">@Model.AddMethodDisplay</span>
+        </div>
+    </div>
+</section>
+
+<div class="detail-pair">
+    <section class="form-section form-section--lined">
+        <h2 class="form-section__title">2. Bank Statement Detail</h2>
+        <div class="form-rows">
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Receipt Date</span>
+                <span class="form-row__value">@(Model.ReceiptDate?.ToString("dd-MMM-yyyy") ?? "-")</span>
+                <span class="form-row__label">Project</span>
+                <span class="form-row__value">@Val(Model.ProjectName)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Bank</span>
+                <span class="form-row__value">@Val(Model.BankName)</span>
+                <span class="form-row__label">Account No</span>
+                <span class="form-row__value">@Val(Model.AccountNo)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Instrument No</span>
+                <span class="form-row__value">@Val(Model.InstrumentNo)</span>
+                <span class="form-row__label">Challan No</span>
+                <span class="form-row__value">@Val(Model.ChallanNo)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">DS No</span>
+                <span class="form-row__value">@Val(Model.DSNo)</span>
+                <span class="form-row__label">Debit</span>
+                <span class="form-row__value">@Model.Debit.ToString("N2")</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Credit</span>
+                <span class="form-row__value">@Model.Credit.ToString("N2")</span>
+                <span class="form-row__label">Source Type</span>
+                <span class="form-row__value">@Model.SourceType</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Source System</span>
+                <span class="form-row__value">@Model.SourceSystem</span>
+                <span class="form-row__label">Description</span>
+                <span class="form-row__value">@Val(Model.Description)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Remarks</span>
+                <span class="form-row__value">@Val(Model.Remarks)</span>
+                <span class="form-row__label"></span>
+                <span class="form-row__value"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="form-section form-section--lined">
+        <h2 class="form-section__title">3. Applicant / Account Detail</h2>
+        <div class="form-rows">
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Applicant Name</span>
+                <span class="form-row__value">@Val(Model.BankAppName)</span>
+                <span class="form-row__label">App No</span>
+                <span class="form-row__value">@Val(Model.BankAppNo)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Reg No</span>
+                <span class="form-row__value">@Val(Model.BankRegNo)</span>
+                <span class="form-row__label">Account Ref No</span>
+                <span class="form-row__value">@Val(Model.AccountRefNo)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Bank Project Name</span>
+                <span class="form-row__value">@Val(Model.BankProjectName)</span>
+                <span class="form-row__label">Allocation Acc Ref</span>
+                <span class="form-row__value">@Val(Model.AllocationAccRefNo)</span>
+            </div>
+            <div class="form-row form-row--4">
+                <span class="form-row__label">Installment No</span>
+                <span class="form-row__value">@Val(Model.AllocationInstallmentNo)</span>
+                <span class="form-row__label">Extracted Refs</span>
+                <span class="form-row__value">@Val(Model.ExtractedRefs)</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="form-section form-section--lined">
+    <h2 class="form-section__title">4. Signature Section</h2>
+    <div class="form-rows">
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Prepared By</span>
+            <span class="form-row__value">@Val(Model.CreatedByName)</span>
+            <span class="form-row__label">Prepared Date</span>
+            <span class="form-row__value">@Model.CreatedAt.ToString("dd-MMM-yyyy")</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Prepared Signature</span>
+            <span class="form-row__value signature-space">&nbsp;</span>
+            <span class="form-row__label"></span>
+            <span class="form-row__value"></span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Verified By (Audit)</span>
+            <span class="form-row__value">@Val(Model.VerifiedByName)</span>
+            <span class="form-row__label">Verified Date</span>
+            <span class="form-row__value">@(Model.VerifiedAt?.ToString("dd-MMM-yyyy") ?? "-")</span>
+        </div>
+        <div class="form-row form-row--4">
+            <span class="form-row__label">Audit Signature</span>
+            <span class="form-row__value signature-space">&nbsp;</span>
+            <span class="form-row__label"></span>
+            <span class="form-row__value"></span>
+        </div>
+    </div>
+</section>

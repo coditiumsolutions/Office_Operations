@@ -1,0 +1,39 @@
+@model Recipts_Verification.Models.UserFormModel
+@{
+    ViewData["Title"] = $"Delete User #{Model.UserId}";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Delete User #@Model.UserId</h1>
+        <p class="page-subtitle">Choose deactivate or permanent delete</p>
+    </div>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="detail-card">
+    <dl>
+        <div><dt>User Name</dt><dd>@Model.UserName</dd></div>
+        <div><dt>Display Name</dt><dd>@(Model.DisplayName ?? "-")</dd></div>
+        <div><dt>Role</dt><dd>@Model.Role</dd></div>
+        <div><dt>Status</dt><dd>@(Model.IsActive ? "Active" : "Inactive")</dd></div>
+    </dl>
+</div>
+
+<div class="form-actions">
+    <form asp-action="Delete" asp-route-id="@Model.UserId" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="mode" value="deactivate" />
+        <button type="submit" class="btn btn-warning">Deactivate</button>
+    </form>
+    <form asp-action="Delete" asp-route-id="@Model.UserId" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="mode" value="delete" />
+        <button type="submit" class="btn btn-danger">Delete Permanently</button>
+    </form>
+    <a class="btn btn-outline-secondary" asp-action="EditUsers">Cancel</a>
+</div>

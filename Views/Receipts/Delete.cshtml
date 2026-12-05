@@ -1,0 +1,32 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    ViewData["Title"] = $"Delete Receipt #{Model.BankDetailsId}";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Delete Receipt #@Model.BankDetailsId</h1>
+        <p class="page-subtitle">This action cannot be undone.</p>
+    </div>
+</div>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete receipt
+    <strong>#@Model.BankDetailsId</strong>
+    @(string.IsNullOrWhiteSpace(Model.BankAppName) ? "" : $"({Model.BankAppName})")?
+</div>
+
+<div class="detail-card">
+    <dl>
+        <div><dt>Date</dt><dd>@(Model.ReceiptDate?.ToString("dd-MMM-yyyy") ?? "-")</dd></div>
+        <div><dt>Project</dt><dd>@(Model.ProjectName ?? "-")</dd></div>
+        <div><dt>Account Ref</dt><dd>@(Model.AccountRefNo ?? "-")</dd></div>
+        <div><dt>Credit</dt><dd>@Model.Credit.ToString("N2")</dd></div>
+    </dl>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.BankDetailsId" method="post" class="form-actions">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.BankDetailsId">Cancel</a>
+</form>

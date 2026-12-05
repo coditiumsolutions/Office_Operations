@@ -1,0 +1,26 @@
+@model Recipts_Verification.Models.UserFormModel
+@{
+    ViewData["Title"] = "Add Users";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Add Users</h1>
+        <p class="page-subtitle">Create a new user account</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="EditUsers">Back to List</a>
+</div>
+
+<form asp-action="AddUsers" method="post" class="form-panel">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_UserForm" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create User</button>
+        <a class="btn btn-outline-secondary" asp-action="EditUsers">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

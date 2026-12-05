@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "Property Tax Dashboard";
+    ViewData["NavSection"] = "Dashboard";
+}
+
+<div class="dashboard-stats">
+    <div class="stat-tile">
+        <span class="stat-tile__label">Total Receipts</span>
+        <span class="stat-tile__value">1,248</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-tile__label">Verified</span>
+        <span class="stat-tile__value">864</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-tile__label">Not Verified</span>
+        <span class="stat-tile__value">384</span>
+    </div>
+    <div class="stat-tile">
+        <span class="stat-tile__label">This Month Credit</span>
+        <span class="stat-tile__value">12.4M</span>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Monthly Receipts (Bar)</h2>
+        <div class="chart-panel__canvas"><canvas id="barChart"></canvas></div>
+    </section>
+
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Verification Status (Horizontal Bar)</h2>
+        <div class="chart-panel__canvas"><canvas id="horizontalBarChart"></canvas></div>
+    </section>
+
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Credit Trend (Line)</h2>
+        <div class="chart-panel__canvas"><canvas id="lineChart"></canvas></div>
+    </section>
+
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Bank Share (Pie)</h2>
+        <div class="chart-panel__canvas"><canvas id="pieChart"></canvas></div>
+    </section>
+
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Project Performance (Radar)</h2>
+        <div class="chart-panel__canvas"><canvas id="radarChart"></canvas></div>
+    </section>
+
+    <section class="chart-panel">
+        <h2 class="chart-panel__title">Debit vs Credit (Stacked Bar)</h2>
+        <div class="chart-panel__canvas"><canvas id="stackedBarChart"></canvas></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script>
+        const blue = "#0d47a1";
+        const gold = "#ffd700";
+        const teal = "#0f766e";
+        const orange = "#c2410c";
+        const gray = "#64748b";
+        const purple = "#6d28d9";
+
+        new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+                datasets: [{
+                    label: "Receipts",
+                    data: [120, 190, 150, 220, 180, 260],
+                    backgroundColor: blue
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById("horizontalBarChart"), {
+            type: "bar",
+            data: {
+                labels: ["Verified", "Not Verified", "Pending"],
+                datasets: [{
+                    label: "Count",
+                    data: [864, 320, 64],
+                    backgroundColor: [teal, orange, gold]
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById("lineChart"), {
+            type: "line",
+            data: {
+                labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"],
+                datasets: [{
+                    label: "Credit (M)",
+                    data: [2.1, 2.8, 2.4, 3.5, 3.1, 4.2],
+                    borderColor: blue,
+                    backgroundColor: "rgba(13, 71, 161, 0.15)",
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById("pieChart"), {
+            type: "pie",
+            data: {
+                labels: ["HBL", "UBL", "MCB", "Other"],
+                datasets: [{
+                    data: [42, 28, 18, 12],
+                    backgroundColor: [blue, teal, gold, gray]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
+            }
+        });
+
+        new Chart(document.getElementById("radarChart"), {
+            type: "radar",
+            data: {
+                labels: ["BTK", "Precinct", "Farmhouses", "Commercial", "Apartment"],
+                datasets: [{
+                    label: "Verified %",
+                    data: [78, 65, 82, 55, 70],
+                    borderColor: blue,
+                    backgroundColor: "rgba(13, 71, 161, 0.2)"
+                }, {
+                    label: "Target %",
+                    data: [80, 80, 80, 80, 80],
+                    borderColor: orange,
+                    backgroundColor: "rgba(194, 65, 12, 0.1)"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("stackedBarChart"), {
+            type: "bar",
+            data: {
+                labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+                datasets: [{
+                    label: "Debit",
+                    data: [1.2, 1.8, 1.4, 2.0, 1.6, 2.3],
+                    backgroundColor: orange
+                }, {
+                    label: "Credit",
+                    data: [2.4, 3.1, 2.7, 3.6, 3.2, 4.1],
+                    backgroundColor: teal
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true }
+                }
+            }
+        });
+    </script>
+}

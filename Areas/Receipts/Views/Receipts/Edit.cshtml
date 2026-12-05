@@ -1,0 +1,298 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    ViewData["Title"] = $"Edit Receipt #{Model.BankDetailsId}";
+    var statusClass = string.Equals(Model.VerificationStatus, "Verified", StringComparison.OrdinalIgnoreCase)
+        ? "badge-verified"
+        : "badge-unverified";
+    var activeAttachments = string.Equals(TempData["ActiveTab"] as string, "attachments", StringComparison.OrdinalIgnoreCase);
+    string Val(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Edit Receipt #@Model.BankDetailsId</h1>
+        <p class="page-subtitle">
+            Only <strong>Verification By Audit</strong> is editable
+            <span class="status-badge @statusClass">@(Model.VerificationStatus ?? "Unverified")</span>
+            @if (Model.UpdatedAt.HasValue || Model.ModificationLogs.Count > 0)
+            {
+                <span class="status-badge badge-modified">Modified</span>
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <span class="mod-meta">@Model.UpdatedAt.Value.ToString("dd-MMM-yyyy HH:mm")</span>
+                }
+            }
+        </p>
+    </div>
+    <div class="toolbar-actions">
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.BankDetailsId">Back</a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="detail-tabs">
+    <ul class="nav nav-tabs detail-tabs__nav" id="receiptEditTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeAttachments ? null : "active")" id="edit-tab-verification-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-verification" type="button" role="tab" aria-controls="edit-tab-verification" aria-selected="@(!activeAttachments)">
+                1. Verification By Audit
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="edit-tab-bank-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-bank" type="button" role="tab" aria-controls="edit-tab-bank" aria-selected="false">
+                2. Bank Statement Detail
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="edit-tab-applicant-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-applicant" type="button" role="tab" aria-controls="edit-tab-applicant" aria-selected="false">
+                3. Applicant / Account Detail
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="edit-tab-signature-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-signature" type="button" role="tab" aria-controls="edit-tab-signature" aria-selected="false">
+                4. Signature Section
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeAttachments ? "active" : null)" id="edit-tab-attachments-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-attachments" type="button" role="tab" aria-controls="edit-tab-attachments" aria-selected="@activeAttachments">
+                5. Attachments
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="edit-tab-modlog-btn" data-bs-toggle="tab" data-bs-target="#edit-tab-modlog" type="button" role="tab" aria-controls="edit-tab-modlog" aria-selected="false">
+                6. Modification Log
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content detail-tabs__content" id="receiptEditTabsContent">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BankDetailsId" />
+            <input type="hidden" asp-for="BankDVerificationId" />
+
+            <div class="tab-pane fade @(activeAttachments ? null : "show active")" id="edit-tab-verification" role="tabpanel" aria-labelledby="edit-tab-verification-btn" tabindex="0">
+                <section class="form-section form-section--editable form-section--lined">
+                    <div class="form-section__header">
+                        <h2 class="form-section__title">1. Verification By Audit</h2>
+                        <label class="form-section__status">
+                            <span>Status</span>
+                            <select asp-for="VerificationStatus" class="form-select form-select-sm form-select--status">
+                                <option value="Pending">Pending</option>
+                                <option value="Verified">Verified</option>
+                                <option value="OnHold">OnHold</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </label>
+                        <div class="form-section__actions">
+                            <button type="submit" class="btn btn-primary btn-sm">Save Verification</button>
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@Model.BankDetailsId">Cancel</a>
+                        </div>
+                    </div>
+                    <div class="form-rows">
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">DS No</span>
+                            <span class="form-row__value">
+                                <input asp-for="DSNo" class="form-control form-control-sm" />
+                            </span>
+                            <span class="form-row__label">Instrument No</span>
+                            <span class="form-row__value">
+                                <input asp-for="InstrumentNo" class="form-control form-control-sm" />
+                            </span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Verification Source</span>
+                            <span class="form-row__value">
+                                <select asp-for="VerificationDataSource" class="form-select form-select-sm" asp-items="ViewBag.VerificationSources">
+                                    <option value="">Select source</option>
+                                </select>
+                            </span>
+                            <span class="form-row__label">Entry Type</span>
+                            <span class="form-row__value">
+                                <select asp-for="EntryType" class="form-select form-select-sm" asp-items="ViewBag.EntryTypes">
+                                    <option value="">Select entry type</option>
+                                </select>
+                            </span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Account Head</span>
+                            <span class="form-row__value">
+                                <select asp-for="AccountHead" class="form-select form-select-sm" asp-items="ViewBag.AccountHeads">
+                                    <option value="">Select account head</option>
+                                </select>
+                            </span>
+                            <span class="form-row__label">Installment No</span>
+                            <span class="form-row__value">
+                                <input asp-for="AllocationInstallmentNo" class="form-control form-control-sm" />
+                            </span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Project</span>
+                            <span class="form-row__value">
+                                <select asp-for="ProjectId" class="form-select form-select-sm" asp-items="ViewBag.Projects"></select>
+                            </span>
+                            <span class="form-row__label">Name</span>
+                            <span class="form-row__value">
+                                <input asp-for="BankAppName" class="form-control form-control-sm" />
+                            </span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Reg No</span>
+                            <span class="form-row__value">
+                                <input asp-for="BankRegNo" class="form-control form-control-sm" />
+                            </span>
+                            <span class="form-row__label">App No</span>
+                            <span class="form-row__value">
+                                <input asp-for="BankAppNo" class="form-control form-control-sm" />
+                            </span>
+                        </div>
+                        <div class="form-row">
+                            <span class="form-row__label">Comments</span>
+                            <span class="form-row__value">
+                                <textarea asp-for="VerificationNotes" class="form-control form-control-sm" rows="2"></textarea>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="tab-pane fade" id="edit-tab-bank" role="tabpanel" aria-labelledby="edit-tab-bank-btn" tabindex="0">
+                <section class="form-section form-section--lined">
+                    <h2 class="form-section__title">2. Bank Statement Detail</h2>
+                    <div class="form-rows">
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Receipt Date</span>
+                            <span class="form-row__value">@(Model.ReceiptDate?.ToString("dd-MMM-yyyy") ?? "-")</span>
+                            <span class="form-row__label">Project</span>
+                            <span class="form-row__value">@Val(Model.ProjectName)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Bank</span>
+                            <span class="form-row__value">@Val(Model.BankName)</span>
+                            <span class="form-row__label">Account No</span>
+                            <span class="form-row__value">@Val(Model.AccountNo)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Instrument No</span>
+                            <span class="form-row__value">@Val(Model.InstrumentNo)</span>
+                            <span class="form-row__label">Challan No</span>
+                            <span class="form-row__value">@Val(Model.ChallanNo)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">DS No</span>
+                            <span class="form-row__value">@Val(Model.DSNo)</span>
+                            <span class="form-row__label">Debit</span>
+                            <span class="form-row__value">@Model.Debit.ToString("N2")</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Credit</span>
+                            <span class="form-row__value">@Model.Credit.ToString("N2")</span>
+                            <span class="form-row__label">Source Type</span>
+                            <span class="form-row__value">@Model.SourceType</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Source System</span>
+                            <span class="form-row__value">@Model.SourceSystem</span>
+                            <span class="form-row__label">Description</span>
+                            <span class="form-row__value">@Val(Model.Description)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Remarks</span>
+                            <span class="form-row__value">@Val(Model.Remarks)</span>
+                            <span class="form-row__label"></span>
+                            <span class="form-row__value"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="tab-pane fade" id="edit-tab-applicant" role="tabpanel" aria-labelledby="edit-tab-applicant-btn" tabindex="0">
+                <section class="form-section form-section--lined">
+                    <h2 class="form-section__title">3. Applicant / Account Detail</h2>
+                    <div class="form-rows">
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Applicant Name</span>
+                            <span class="form-row__value">@Val(Model.BankAppName)</span>
+                            <span class="form-row__label">App No</span>
+                            <span class="form-row__value">@Val(Model.BankAppNo)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Reg No</span>
+                            <span class="form-row__value">@Val(Model.BankRegNo)</span>
+                            <span class="form-row__label">Account Ref No</span>
+                            <span class="form-row__value">@Val(Model.AccountRefNo)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Bank Project Name</span>
+                            <span class="form-row__value">@Val(Model.BankProjectName)</span>
+                            <span class="form-row__label">Allocation Acc Ref</span>
+                            <span class="form-row__value">@Val(Model.AllocationAccRefNo)</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Installment No</span>
+                            <span class="form-row__value">@Val(Model.AllocationInstallmentNo)</span>
+                            <span class="form-row__label">Extracted Refs</span>
+                            <span class="form-row__value">@Val(Model.ExtractedRefs)</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="tab-pane fade" id="edit-tab-signature" role="tabpanel" aria-labelledby="edit-tab-signature-btn" tabindex="0">
+                <section class="form-section form-section--lined">
+                    <h2 class="form-section__title">4. Signature Section</h2>
+                    <div class="form-rows">
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Prepared By</span>
+                            <span class="form-row__value">@Val(Model.CreatedByName)</span>
+                            <span class="form-row__label">Prepared Date</span>
+                            <span class="form-row__value">@Model.CreatedAt.ToString("dd-MMM-yyyy")</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Prepared Signature</span>
+                            <span class="form-row__value signature-space">&nbsp;</span>
+                            <span class="form-row__label"></span>
+                            <span class="form-row__value"></span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Verified By (Audit)</span>
+                            <span class="form-row__value">@Val(Model.VerifiedByName)</span>
+                            <span class="form-row__label">Verified Date</span>
+                            <span class="form-row__value">@(Model.VerifiedAt?.ToString("dd-MMM-yyyy") ?? "-")</span>
+                        </div>
+                        <div class="form-row form-row--4">
+                            <span class="form-row__label">Audit Signature</span>
+                            <span class="form-row__value signature-space">&nbsp;</span>
+                            <span class="form-row__label"></span>
+                            <span class="form-row__value"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+</form>
+
+            <div class="tab-pane fade @(activeAttachments ? "show active" : null)" id="edit-tab-attachments" role="tabpanel" aria-labelledby="edit-tab-attachments-btn" tabindex="0">
+                @{
+                    ViewData["AttachmentsEditable"] = true;
+                }
+                <partial name="_AttachmentsTab" model="Model" />
+            </div>
+
+            <div class="tab-pane fade" id="edit-tab-modlog" role="tabpanel" aria-labelledby="edit-tab-modlog-btn" tabindex="0">
+                <partial name="_ModificationLogTab" model="Model" />
+            </div>
+        </div>
+    </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

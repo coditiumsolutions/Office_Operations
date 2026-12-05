@@ -1,0 +1,27 @@
+@{
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+    ViewData["Title"] = "Select Module";
+    ViewData["LoginBodyClass"] = "login-body login-body--chooser";
+}
+
+<div class="login-chooser">
+    <div class="login-chooser__header">
+        <h1>Bahria Town Karachi</h1>
+        <p>Select a project to continue</p>
+    </div>
+    <div class="login-chooser__options">
+        @foreach (var module in AppModules.All)
+        {
+            var cardClass = module.Key == AppModules.PropertyTax
+                ? "login-chooser__card login-chooser__card--tax"
+                : "login-chooser__card login-chooser__card--receipt";
+            <a class="@cardClass"
+               asp-controller="Account"
+               asp-action="@module.LoginAction"
+               asp-route-returnUrl="@Context.Request.Query["ReturnUrl"]">
+                <span class="login-chooser__name">@module.DisplayName</span>
+                <span class="login-chooser__hint">/@module.RoutePrefix</span>
+            </a>
+        }
+    </div>
+</div>

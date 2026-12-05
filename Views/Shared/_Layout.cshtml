@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Receipt Verification</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Recipts_Verification.styles.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+        var currentStatus = Context.Request.Query["status"].ToString();
+        var navSection = currentController switch
+        {
+            "Home" => "Dashboard",
+            "Receipts" when currentAction == "ImportExcel" => "ImportExcel",
+            "Receipts" => "Receipts",
+            "Setup" => "Setup",
+            "Users" => "Users",
+            _ => ViewData["NavSection"] as string ?? "Dashboard"
+        };
+    }
+    <header class="app-header">
+        <nav class="top-navbar top-navbar--primary" aria-label="Primary">
+            <div class="top-navbar__inner">
+                <a class="top-navbar__brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    Bahria Town Karachi — Receipt Verification
+                </a>
+                <div class="top-navbar__actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="top-navbar__user">Receipt Verification</span>
+                        <span class="top-navbar__user">@(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name)</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-logout">Logout</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </nav>
+
+        <nav class="top-navbar top-navbar--secondary" aria-label="Secondary">
+            <div class="top-navbar__inner">
+                <ul class="top-navbar__links">
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Dashboard" ? "is-active" : "")"
+                           asp-controller="Home" asp-action="Index">Dashboard</a>
+                    </li>
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Receipts" ? "is-active" : "")"
+                           asp-controller="Receipts" asp-action="Index">All Receipts</a>
+                    </li>
+                    <li>
+                        <a class="top-navbar__link @(navSection == "ImportExcel" ? "is-active" : "")"
+                           asp-controller="Receipts" asp-action="ImportExcel">Import Excel</a>
+                    </li>
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Setup" ? "is-active" : "")"
+                           asp-controller="Setup" asp-action="Add">Setup</a>
+                    </li>
+                    <li>
+                        <a class="top-navbar__link @(navSection == "Users" ? "is-active" : "")"
+                           asp-controller="Users" asp-action="AddUsers">Users</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-shell">
+        <aside class="side-navbar side-navbar--receipt" aria-label="Receipt Verification Sidebar">
+            <nav class="side-navbar__nav">
+                @if (navSection == "Dashboard")
+                {
+                    <div class="side-navbar__section">Dashboard</div>
+                    <a class="side-navbar__link @(currentController == "Home" && currentAction == "Index" ? "is-active" : "")"
+                       asp-controller="Home" asp-action="Index">
+                        Overview
+                    </a>
+                    <a class="side-navbar__link"
+                       asp-controller="Receipts" asp-action="Index">
+                        All Receipts
+                    </a>
+                }
+                else if (navSection == "Receipts")
+                {
+                    <div class="side-navbar__section">All Receipts</div>
+                    <a class="side-navbar__link @(currentAction == "Index" && string.IsNullOrEmpty(currentStatus) ? "is-active" : "")"
+                       asp-controller="Receipts" asp-action="Index">
+                        All Receipts
+                    </a>
+                    <a class="side-navbar__link @(currentStatus == "Verified" ? "is-active" : "")"
+                       asp-controller="Receipts" asp-action="Index" asp-route-status="Verified">
+                        Verified
+                    </a>
+                    <a class="side-navbar__link @(currentStatus == "Unverified" ? "is-active" : "")"
+                       asp-controller="Receipts" asp-action="Index" asp-route-status="Unverified">
+                        Not Verified
+                    </a>
+                }
+                else if (navSection == "ImportExcel")
+                {
+                    <div class="side-navbar__section">Import Excel</div>
+                    <a class="side-navbar__link @(currentAction == "ImportExcel" ? "is-active" : "")"
+                       asp-controller="Receipts" asp-action="ImportExcel">
+                        Upload Excel
+                    </a>
+                    <a class="side-navbar__link"
+                       asp-controller="Receipts" asp-action="Index">
+                        View Receipts
+                    </a>
+                }
+                else if (navSection == "Setup")
+                {
+                    var configsActive = currentAction is "Configs" or "CreateConfig" or "EditConfig" or "DeleteConfig";
+                    <div class="side-navbar__section">Setup</div>
+                    <a class="side-navbar__link @(currentAction == "Add" ? "is-active" : "")"
+                       asp-controller="Setup" asp-action="Add">
+                        Add
+                    </a>
+                    <a class="side-navbar__link @(currentAction == "Edit" ? "is-active" : "")"
+                       asp-controller="Setup" asp-action="Edit">
+                        Edit
+                    </a>
+                    <a class="side-navbar__link @(configsActive ? "is-active" : "")"
+                       asp-controller="Setup" asp-action="Configs">
+                        Configs
+                    </a>
+                }
+                else if (navSection == "Users")
+                {
+                    <div class="side-navbar__section">Users</div>
+                    <a class="side-navbar__link @(currentAction == "AddUsers" ? "is-active" : "")"
+                       asp-controller="Users" asp-action="AddUsers">
+                        Add Users
+                    </a>
+                    <a class="side-navbar__link @(currentAction == "EditUsers" ? "is-active" : "")"
+                       asp-controller="Users" asp-action="EditUsers">
+                        Edit users
+                    </a>
+                }
+            </nav>
+        </aside>
+
+        <div class="app-content">
+            <main role="main" class="app-main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                &copy; 2026 - Receipt Verification : Bahria Town Karachi
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

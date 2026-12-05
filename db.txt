@@ -1,0 +1,561 @@
+# Version: 1.0 | UpdatedAt: 02/12/2026
+# Database: Audit
+# Host: 192.168.8.10
+# Source: live schema introspection
+
+TABLES (15)
+=======
+
+TABLE: dbo.AuditLog
+===================
+  - AuditLogId                     bigint                   PK, NOT NULL
+  - EventTime                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - UserId                         int                      NULL
+  - UserName                       nvarchar(100)            NULL
+  - EventType                      nvarchar(50)             NOT NULL
+  - TableName                      nvarchar(128)            NULL
+  - RecordId                       nvarchar(50)             NULL
+  - Description                    nvarchar(500)            NULL
+  - OldValues                      nvarchar(MAX)            NULL
+  - NewValues                      nvarchar(MAX)            NULL
+  Foreign Keys:
+  FK FK_AuditLog_Users: UserId -> dbo.Users.UserId
+
+TABLE: dbo.BankDetails
+======================
+  - BankDetailsId                  int                      PK, NOT NULL
+  - ProjectId                      int                      NOT NULL
+  - ReceiptDate                    date                     NULL
+  - BankId                         int                      NULL
+  - AccountNo                      nvarchar(50)             NULL
+  - BankRegNo                      nvarchar(50)             NULL
+  - BankProjectName                nvarchar(200)            NULL
+  - BankAppName                    nvarchar(200)            NULL
+  - BankAppNo                      nvarchar(100)            NULL
+  - AccountRefNo                   nvarchar(50)             NULL
+  - DSNo                           nvarchar(50)             NULL
+  - ChallanNo                      nvarchar(50)             NULL
+  - InstrumentNo                   nvarchar(50)             NOT NULL, DEFAULT (N'0')
+  - Debit                          decimal(18,2)            NOT NULL, DEFAULT ((0))
+  - Credit                         decimal(18,2)            NOT NULL, DEFAULT ((0))
+  - Description                    nvarchar(MAX)            NULL
+  - Remarks                        nvarchar(500)            NULL
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - CreatedBy                      int                      NULL
+  - UpdatedAt                      datetime2                NULL
+  - UpdatedBy                      int                      NULL
+  - SourceType                     nvarchar(20)             NOT NULL
+  - ImportBatchId                  int                      NULL
+  - SourceSystem                   nvarchar(30)             NOT NULL, DEFAULT (N'Direct')
+  - SourceTable                    nvarchar(128)            NULL
+  - SourceRowId                    nvarchar(50)             NULL
+  Foreign Keys:
+  FK FK_BankDetails_Banks: BankId -> dbo.Banks.BankId
+  FK FK_BankDetails_CreatedBy: CreatedBy -> dbo.Users.UserId
+  FK FK_BankDetails_ImportBatches: ImportBatchId -> dbo.ImportBatches.ImportBatchId
+  FK FK_BankDetails_Projects: ProjectId -> dbo.Projects.ProjectId
+  FK FK_BankDetails_UpdatedBy: UpdatedBy -> dbo.Users.UserId
+
+TABLE: dbo.BankDVerification
+============================
+  - BankDVerificationId            int                      PK, NOT NULL
+  - VerificationLevel              nvarchar(20)             NOT NULL
+  - BankDetailsId                  int                      NULL
+  - AllocationAccRefNo             nvarchar(50)             NULL
+  - AllocationInstallmentNo        nvarchar(50)             NULL
+  - Status                         nvarchar(20)             NOT NULL
+  - DataSource                     nvarchar(100)            NOT NULL
+  - VerifiedBy                     int                      NULL
+  - VerifiedAt                     datetime2                NULL
+  - Notes                          nvarchar(1000)           NULL
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - UpdatedAt                      datetime2                NULL
+  - UpdatedBy                      int                      NULL
+  - CaseId                         int                      NULL
+  - ExtractedRefs                  nvarchar(1000)           NULL
+  Foreign Keys:
+  FK FK_BankDVerification_BankDetails: BankDetailsId -> dbo.BankDetails.BankDetailsId
+  FK FK_BankDVerification_Cases: CaseId -> dbo.Cases.CaseId
+  FK FK_BankDVerification_UpdatedBy: UpdatedBy -> dbo.Users.UserId
+  FK FK_BankDVerification_VerifiedBy: VerifiedBy -> dbo.Users.UserId
+
+TABLE: dbo.BankDetailsAttachments
+=================================
+  - AttachmentId                   int                      PK, NOT NULL
+  - BankDetailsId                  int                      NOT NULL
+  - SlotNumber                     tinyint                  NOT NULL
+  - OriginalFileName               nvarchar(260)            NOT NULL
+  - StoredFileName                 nvarchar(260)            NOT NULL
+  - ContentType                    nvarchar(100)            NULL
+  - FileSizeBytes                  bigint                   NOT NULL, DEFAULT ((0))
+  - UploadedBy                     int                      NULL
+  - UploadedAt                     datetime2                NOT NULL, DEFAULT (sysdatetime())
+  Foreign Keys:
+  FK FK_BankDetailsAttachments_BankDetails: BankDetailsId -> dbo.BankDetails.BankDetailsId
+  FK FK_BankDetailsAttachments_UploadedBy: UploadedBy -> dbo.Users.UserId
+
+TABLE: dbo.Banks
+================
+  - BankId                         int                      PK, NOT NULL
+  - BankCode                       nvarchar(20)             NOT NULL
+  - BankName                       nvarchar(100)            NOT NULL
+  - IsActive                       bit                      NOT NULL, DEFAULT ((1))
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+
+TABLE: dbo.Cases
+================
+  - CaseId                         int                      PK, NOT NULL
+  - ProjectId                      int                      NULL
+  - RegNo                          nvarchar(50)             NULL
+  - ApplicationNo                  nvarchar(50)             NULL
+  - Cnic                           nvarchar(20)             NULL
+  - CaseName                       nvarchar(200)            NULL
+  - Notes                          nvarchar(500)            NULL
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - CreatedBy                      int                      NULL
+  Foreign Keys:
+  FK FK_Cases_CreatedBy: CreatedBy -> dbo.Users.UserId
+  FK FK_Cases_Projects: ProjectId -> dbo.Projects.ProjectId
+
+TABLE: dbo.Challan
+==================
+  - RegNo                          varchar(50)              NULL
+  - Name                           varchar(50)              NULL
+  - AppNo                          varchar(50)              NULL
+  - Balance                        float                    NULL
+  - DsNo                           varchar(50)              NULL
+  - UID                            int                      PK, NOT NULL
+  - Payment_Type                   varchar(50)              NULL
+  - Sum_Amount                     float                    NULL
+  - Deposit_SlipNo                 int                      NULL
+  - Deposit_Slip_Date              date                     NULL
+  - Currency                       varchar(50)              NULL
+  - BankName                       varchar(50)              NULL
+  - BankVerified                   varchar(50)              NULL
+  - Remarks                        varchar(MAX)             NULL
+  - ChallanCreatedBy               varchar(50)              NULL
+
+TABLE: dbo.ChildRecordOfPayments
+================================
+  - AccRefNo                       varchar(MAX)             NULL
+  - ProjectName                    varchar(MAX)             NULL
+  - RegNo                          varchar(MAX)             NULL
+  - Name                           varchar(MAX)             NULL
+  - Debit                          float                    NULL
+  - ifVerified                     varchar(50)              NULL
+  - VerifiedBy                     varchar(MAX)             NULL
+  - EntryType                      varchar(50)              NULL
+  - AccountHead                    varchar(50)              NULL
+  - InstallmentNo                  int                      NULL
+
+TABLE: dbo.Configurations
+=========================
+  - ConfigId                       int                      PK, NOT NULL
+  - ConfigKey                      nvarchar(100)            NOT NULL
+  - ConfigValue                    nvarchar(MAX)            NULL
+  - ValueType                      nvarchar(20)             NOT NULL, DEFAULT (N'string')
+  - Description                    nvarchar(400)            NULL
+  - UpdatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - UpdatedBy                      int                      NULL
+  Foreign Keys:
+  FK FK_Configurations_UpdatedBy: UpdatedBy -> dbo.Users.UserId
+
+TABLE: dbo.ImportBatches
+========================
+  - ImportBatchId                  int                      PK, NOT NULL
+  - SourceType                     nvarchar(20)             NOT NULL
+  - SourceSystem                   nvarchar(30)             NOT NULL, DEFAULT (N'Direct')
+  - FileName                       nvarchar(260)            NULL
+  - SheetName                      nvarchar(100)            NULL
+  - BankId                         int                      NULL
+  - ProjectId                      int                      NULL
+  - ImportedAt                     datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - ImportedBy                     int                      NULL
+  - RowCnt                         int                      NOT NULL, DEFAULT ((0))
+  - Notes                          nvarchar(500)            NULL
+  Foreign Keys:
+  FK FK_ImportBatches_Banks: BankId -> dbo.Banks.BankId
+  FK FK_ImportBatches_Projects: ProjectId -> dbo.Projects.ProjectId
+  FK FK_ImportBatches_Users: ImportedBy -> dbo.Users.UserId
+
+TABLE: dbo.LoginEvents
+======================
+  - LoginEventId                   bigint                   PK, NOT NULL
+  - EventTime                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - UserId                         int                      NULL
+  - UserNameAttempt                nvarchar(100)            NOT NULL
+  - Succeeded                      bit                      NOT NULL
+  - FailureReason                  nvarchar(100)            NULL
+  - IpAddress                      nvarchar(45)             NULL
+  Foreign Keys:
+  FK FK_LoginEvents_Users: UserId -> dbo.Users.UserId
+
+TABLE: dbo.Members
+==================
+  - uid                            int                      NOT NULL
+  - DocID                          nvarchar(MAX)            NULL
+  - Phase                          nvarchar(100)            NULL
+  - SubProject                     nvarchar(100)            NULL
+  - Reg_No                         nvarchar(100)            NULL
+  - SerNo                          nvarchar(100)            NULL
+  - CUSTOMERID                     nvarchar(100)            NULL
+  - RegisteredProject              nvarchar(100)            NULL
+  - Pref_Size                      nvarchar(100)            NULL
+  - Pref_Type                      nvarchar(100)            NULL
+  - PREFCATEGORY                   nvarchar(100)            NULL
+  - DEALER                         nvarchar(100)            NULL
+  - DEALER_1                       nvarchar(100)            NULL
+  - DEALER_2                       nvarchar(100)            NULL
+  - DEALER_3                       nvarchar(100)            NULL
+  - DEALER_4                       nvarchar(100)            NULL
+  - Batch                          nvarchar(50)             NULL
+  - PRINTINGSTATUS                 nvarchar(100)            NULL
+  - TCSCNOCYCLE                    nvarchar(50)             NULL
+  - TD_INST1                       nvarchar(50)             NULL
+  - TP_INST1                       nvarchar(50)             NULL
+  - TD_INST2                       nvarchar(50)             NULL
+  - TP_INST2                       nvarchar(50)             NULL
+  - TD_INST3                       nvarchar(50)             NULL
+  - TP_INST3                       nvarchar(50)             NULL
+  - TD_INST4                       nvarchar(50)             NULL
+  - TP_INST4                       nvarchar(50)             NULL
+  - TD_INST5                       nvarchar(50)             NULL
+  - TP_INST5                       nvarchar(50)             NULL
+  - TD_INST6                       nvarchar(50)             NULL
+  - TP_INST6                       nvarchar(50)             NULL
+  - TD_INST7                       nvarchar(50)             NULL
+  - TP_INST7                       nvarchar(50)             NULL
+  - TD_INST8                       nvarchar(50)             NULL
+  - TP_INST8                       nvarchar(50)             NULL
+  - TD_CA                          nvarchar(100)            NULL
+  - TP_CA                          nvarchar(100)            NULL
+  - TD_PROCESSINGFEE               nvarchar(100)            NULL
+  - TP_PROCESSINGFEE               nvarchar(100)            NULL
+  - TD_TOKEN                       nvarchar(100)            NULL
+  - TP_TOKEN                       nvarchar(100)            NULL
+  - DUEDATE_CA                     nvarchar(100)            NULL
+  - DUEDATE_TOKEN                  nvarchar(100)            NULL
+  - DUEDATE_INST1                  nvarchar(100)            NULL
+  - DUEDATE_PROCESSINGFEE          nvarchar(100)            NULL
+  - DUEDATE_INST2                  nvarchar(100)            NULL
+  - ISSURCHARGE                    nvarchar(50)             NULL
+  - DUEDATE_INST3                  nvarchar(100)            NULL
+  - DUEDATE_INST4                  nvarchar(100)            NULL
+  - A_PHASE                        nvarchar(100)            NULL
+  - ALLOTTEDTHROUGH                nvarchar(100)            NULL
+  - BALLOTMIGRATED                 nvarchar(100)            NULL
+  - ALLOTMENTHIDDEN                nvarchar(100)            NULL
+  - AutoNumber                     nvarchar(50)             NULL
+  - Prefix                         nvarchar(50)             NULL
+  - ElevationType                  nvarchar(100)            NULL
+  - ProjectID                      nvarchar(50)             NULL
+  - ApplicationNumber              nvarchar(100)            NULL
+  - Form                           nvarchar(100)            NULL
+  - Photo                          nvarchar(50)             NULL
+  - NoofTransfers                  nvarchar(50)             NULL
+  - Creator                        nvarchar(100)            NULL
+  - MergeKey                       nvarchar(100)            NULL
+  - OutstandingBefore              nvarchar(100)            NULL
+  - App_Name_Log                   nvarchar(100)            NULL
+  - Batch_Log                      nvarchar(100)            NULL
+  - IsError                        nvarchar(50)             NULL
+  - a_PlotSize_Log                 nvarchar(50)             NULL
+  - FormName                       nvarchar(100)            NULL
+  - a_PlotType_Log                 nvarchar(100)            NULL
+  - Reg_No_Log                     nvarchar(100)            NULL
+  - RegistrationTab                nvarchar(100)            NULL
+  - PaymentOK                      nvarchar(50)             NULL
+  - nregno                         nvarchar(100)            NULL
+  - allotted                       nvarchar(50)             NULL
+  - a_Sector                       nvarchar(100)            NULL
+  - NoteNo                         nvarchar(100)            NULL
+  - CURRENTPROCESS                 nvarchar(100)            NULL
+  - RTDate                         nvarchar(100)            NULL
+  - tcscno                         nvarchar(100)            NULL
+  - prev_plotsize                  nvarchar(50)             NULL
+  - prev_amount                    nvarchar(100)            NULL
+  - prev_plottype                  nvarchar(100)            NULL
+  - prev_plotno                    nvarchar(50)             NULL
+  - prev_sector                    nvarchar(50)             NULL
+  - prev_street                    nvarchar(50)             NULL
+  - anyPaymentMade                 nvarchar(50)             NULL
+  - CancellationDate               nvarchar(100)            NULL
+  - CancelledBy                    nvarchar(100)            NULL
+  - CancellationReason             nvarchar(100)            NULL
+  - IsCancelled                    nvarchar(50)             NULL
+  - RefundCancelled                nvarchar(50)             NULL
+  - fl_Status                      nvarchar(100)            NULL
+  - workflowstatus                 nvarchar(100)            NULL
+  - RoutingStatus                  nvarchar(100)            NULL
+  - fl_FileOpenStatus              nvarchar(100)            NULL
+  - FILEMERGED                     nvarchar(50)             NULL
+  - SentToFileOpeningOfficer       nvarchar(50)             NULL
+  - SentToAccounts                 nvarchar(50)             NULL
+  - plotPossessed                  nvarchar(50)             NULL
+  - CROWhoCreated                  nvarchar(100)            NULL
+  - UPDATED                        nvarchar(50)             NULL
+  - CommentsEntered                nvarchar(50)             NULL
+  - FileOpeningDateInProcess       nvarchar(100)            NULL
+  - FileClosingDateInProcess       nvarchar(100)            NULL
+  - lessthan10paid                 nvarchar(100)            NULL
+  - TotalPayments                  nvarchar(100)            NULL
+  - dueamount                      nvarchar(100)            NULL
+  - paidamount                     nvarchar(100)            NULL
+  - collectionUpto31Oct            nvarchar(100)            NULL
+  - last31Days                     nvarchar(100)            NULL
+  - totalAmountCollection          nvarchar(100)            NULL
+  - totalexpected                  nvarchar(100)            NULL
+  - totalexpectedupto              nvarchar(100)            NULL
+  - AllottedBy                     nvarchar(100)            NULL
+  - ProfileName                    nvarchar(100)            NULL
+  - LogDocID                       nvarchar(100)            NULL
+  - Missed                         nvarchar(50)             NULL
+  - Status                         nvarchar(100)            NULL
+  - CreatorName                    nvarchar(100)            NULL
+  - CreationDate                   nvarchar(100)            NULL
+  - JointOwnership                 nvarchar(50)             NULL
+  - App_Name                       nvarchar(100)            NULL
+  - App_FatHus_Name                nvarchar(100)            NULL
+  - App_NIC_No                     nvarchar(100)            NULL
+  - App_Gender                     varchar(50)              NULL
+  - App_Present_Address            nvarchar(100)            NULL
+  - MailingCity                    nvarchar(100)            NULL
+  - MailingCountry                 nvarchar(100)            NULL
+  - App_Permanent_Address          nvarchar(100)            NULL
+  - PermanentCity                  nvarchar(100)            NULL
+  - PermanentCountry               nvarchar(100)            NULL
+  - App_Tel_No_Off                 nvarchar(100)            NULL
+  - App_Tel_No_Res                 nvarchar(100)            NULL
+  - MobileNo                       nvarchar(100)            NULL
+  - EmailAddress                   nvarchar(100)            NULL
+  - App_Occupation                 nvarchar(100)            NULL
+  - overseez                       nvarchar(100)            NULL
+  - Passport_No                    nvarchar(100)            NULL
+  - Country                        nvarchar(100)            NULL
+  - Agency_Name                    nvarchar(100)            NULL
+  - blockstatus1                   nvarchar(100)            NULL
+  - blockstatus                    nvarchar(100)            NULL
+  - ReasonBlocking                 nvarchar(100)            NULL
+  - FileOpenStatus                 nvarchar(100)            NULL
+  - FileOpeningDate                nvarchar(100)            NULL
+  - FileClosingDatedate            nvarchar(100)            NULL
+  - FileOpenedBy                   nvarchar(100)            NULL
+  - OpeningOffices                 nvarchar(100)            NULL
+  - a_PlotNo                       nvarchar(50)             NULL
+  - a_SubProject                   nvarchar(100)            NULL
+  - a_PlotSize                     nvarchar(100)            NULL
+  - a_PlotType                     nvarchar(100)            NULL
+  - a_DevelopedStatus              nvarchar(100)            NULL
+  - a_Block                        nvarchar(100)            NULL
+  - a_ConstructionStatus           nvarchar(100)            NULL
+  - A_APARTBLOCK                   nvarchar(100)            NULL
+  - A_PLOTFLOOR                    nvarchar(50)             NULL
+  - a_Street                       nvarchar(100)            NULL
+  - allotmentdate                  nvarchar(100)            NULL
+  - a_ProjectID                    nvarchar(100)            NULL
+  - AllottedThrough_Comp           nvarchar(100)            NULL
+  - BankLeaseStatus                nvarchar(100)            NULL
+  - RegistredSaleDeedStatus        nvarchar(100)            NULL
+  - Nominee_Name                   nvarchar(100)            NULL
+  - Nominee_Father_Name            nvarchar(100)            NULL
+  - Nominee_NIC_No                 nvarchar(100)            NULL
+  - relationship                   nvarchar(100)            NULL
+  - Nominee_ContactNo              nvarchar(100)            NULL
+  - Nominee_PassportNo             nvarchar(100)            NULL
+  - Nominee_Email                  nvarchar(100)            NULL
+  - JointOwnerName1                nvarchar(100)            NULL
+  - JointOwnerFatherName1          nvarchar(100)            NULL
+  - JointOwnerNIC1                 nvarchar(100)            NULL
+  - JointOwnerName2                nvarchar(100)            NULL
+  - JointOwnerFatherName2          nvarchar(100)            NULL
+  - JointOwnerNIC3                 nvarchar(100)            NULL
+  - ActualSize                     nvarchar(100)            NULL
+  - HandedOver                     nvarchar(100)            NULL
+  - NoOfLetterissued               nvarchar(50)             NULL
+  - IssuedDate1                    nvarchar(100)            NULL
+  - IssuedBy                       nvarchar(100)            NULL
+  - Remarks                        nvarchar(MAX)            NULL
+  - JointOwner_Name_1              nvarchar(100)            NULL
+  - JointOwner_FatHus_Name_1       nvarchar(100)            NULL
+  - JointOwner_NIC_No_1            nvarchar(100)            NULL
+  - JointOwner_Present_Address_1   nvarchar(100)            NULL
+  - JointOwner_Contact_1           nvarchar(100)            NULL
+  - JointOwner_Perc_1              nvarchar(50)             NULL
+  - JointOwner_Name_2              nvarchar(100)            NULL
+  - JointOwner_FatHus_Name_2       nvarchar(100)            NULL
+  - JointOwner_NIC_No_2            nvarchar(100)            NULL
+  - JointOwner_Present_Address_2   nvarchar(100)            NULL
+  - JointOwner_Contact_2           nvarchar(100)            NULL
+  - JointOwner_Perc_2              nvarchar(50)             NULL
+  - JointOwner_Name_3              nvarchar(100)            NULL
+  - JointOwner_FatHus_Name_3       nvarchar(100)            NULL
+  - JointOwner_NIC_No_3            nvarchar(100)            NULL
+  - JointOwner_Present_Address_3   nvarchar(100)            NULL
+  - JointOwner_Contact_3           nvarchar(100)            NULL
+  - JointOwner_Perc_3              nvarchar(50)             NULL
+  - JointOwner_Name_4              nvarchar(100)            NULL
+  - JointOwner_FatHus_Name_4       nvarchar(100)            NULL
+  - JointOwner_NIC_No_4            nvarchar(100)            NULL
+  - JointOwner_Present_Address_4   nvarchar(100)            NULL
+  - JointOwner_Contact_4           nvarchar(100)            NULL
+  - JointOwner_Perc_4              nvarchar(50)             NULL
+  - JointOwner_Name_5              nvarchar(100)            NULL
+  - JointOwner_FatHus_Name_5       nvarchar(100)            NULL
+  - JointOwner_NIC_No_5            nvarchar(100)            NULL
+  - JointOwner_Present_Address_5   nvarchar(100)            NULL
+  - JointOwner_Contact_5           nvarchar(100)            NULL
+  - JointOwner_Perc_5              nvarchar(50)             NULL
+  - PlotRestoration                nvarchar(100)            NULL
+  - OutStanding                    nvarchar(100)            NULL
+  - UnderSizingAmount              nvarchar(100)            NULL
+  - OverSizingAmount               nvarchar(100)            NULL
+  - Nominee_NIC                    nvarchar(100)            NULL
+  - Nominee_NIC_Desc               nvarchar(100)            NULL
+  - CRO_Comments                   nvarchar(100)            NULL
+  - FileOpeningCRO_Comments        nvarchar(100)            NULL
+  - QC_Comments                    nvarchar(100)            NULL
+  - FileOpeningOfficer_Comments    nvarchar(100)            NULL
+  - AccDept_Comments               nvarchar(100)            NULL
+  - escalationPerson1              nvarchar(100)            NULL
+  - escalationPerson1_1            nvarchar(100)            NULL
+  - escalationPerson2              nvarchar(100)            NULL
+  - escalationPerson2_1            nvarchar(100)            NULL
+  - escalationPerson3              nvarchar(100)            NULL
+  - escalationPerson3_1            nvarchar(100)            NULL
+  - escalationPerson4              nvarchar(100)            NULL
+  - escalationPerson4_1            nvarchar(100)            NULL
+  - escalationPerson5              nvarchar(100)            NULL
+  - escalationPerson5_1            nvarchar(100)            NULL
+  - escalationPerson6              nvarchar(100)            NULL
+  - escalationPerson6_1            nvarchar(100)            NULL
+  - escalationTime                 nvarchar(100)            NULL
+  - LastEscalatedPerson_Name       nvarchar(100)            NULL
+  - Action                         nvarchar(100)            NULL
+  - PerformedBy                    nvarchar(100)            NULL
+  - ActDate                        nvarchar(100)            NULL
+  - JointOwner_Perc                nvarchar(50)             NULL
+  - filestatus                     nvarchar(100)            NULL
+  - TD_INST9                       nvarchar(100)            NULL
+  - TP_INST9                       nvarchar(100)            NULL
+  - DUEDATE_INST9                  nvarchar(100)            NULL
+  - TP_INST10                      nvarchar(100)            NULL
+  - TD_INST10                      nvarchar(100)            NULL
+  - Seller_Photo                   nvarchar(100)            NULL
+  - DUEDATE_INST8                  nvarchar(100)            NULL
+  - TOTALDUE_INST                  nvarchar(100)            NULL
+  - TOTALPAID_INST                 nvarchar(100)            NULL
+  - TotalSurcharge                 nvarchar(100)            NULL
+  - AUTOWAIVERCREATED              nvarchar(100)            NULL
+  - TP_INST11                      nvarchar(100)            NULL
+  - TD_INST11                      nvarchar(100)            NULL
+  - GTOTALDUE                      nvarchar(100)            NULL
+  - GTOTALPAID                     nvarchar(100)            NULL
+  - AMOUNTPAIDAUDIT                nvarchar(100)            NULL
+  - PROCESSINGTAG                  nvarchar(100)            NULL
+  - PROCESSINST                    nvarchar(100)            NULL
+  - PROCESSNO                      nvarchar(100)            NULL
+  - ALLOTDOCS                      nvarchar(100)            NULL
+  - TD_INST12                      nvarchar(100)            NULL
+  - TP_INST12                      nvarchar(100)            NULL
+  - TD_INST13                      nvarchar(100)            NULL
+  - TP_INST13                      nvarchar(100)            NULL
+  - HistoryInventoryChanging       nvarchar(100)            NULL
+  - TD_INST14                      nvarchar(100)            NULL
+  - TP_INST14                      nvarchar(100)            NULL
+  - TD_INST15                      nvarchar(100)            NULL
+  - TP_INST15                      nvarchar(100)            NULL
+  - TD_INST16                      nvarchar(100)            NULL
+  - TP_INST16                      nvarchar(100)            NULL
+  - PROCESSVAL                     nvarchar(100)            NULL
+  - DISCOUNT                       nvarchar(100)            NULL
+  - SCHUDULETOTAL                  nvarchar(100)            NULL
+  - TAGM                           nvarchar(100)            NULL
+  - Surcharge                      nvarchar(100)            NULL
+  - SCHEDULETOTAL                  nvarchar(100)            NULL
+  - BOOKINGDATE                    nvarchar(100)            NULL
+  - INVEN2                         nvarchar(50)             NULL
+  - hiddencomments                 nvarchar(MAX)            NULL
+  - devcharges                     nvarchar(100)            NULL
+  - TOTALDEVDUE                    nvarchar(100)            NULL
+  - TOTALDEVPAID                   nvarchar(100)            NULL
+  - DB_Name                        nvarchar(100)            NULL
+  - Push_Date                      nvarchar(100)            NULL
+  - RefundApplied                  nvarchar(100)            NULL
+  - amalgamation                   nvarchar(100)            NULL
+  - mergerexist                    nvarchar(50)             NULL
+  - workflowmerger                 nvarchar(50)             NULL
+  - refundexist                    nvarchar(50)             NULL
+  - releasemergedplot              nvarchar(50)             NULL
+  - allottedmerger                 nvarchar(50)             NULL
+
+TABLE: dbo.MembersDetails
+=========================
+  - App_Name                       varchar(MAX)             NULL
+  - NIC_No                         nvarchar(MAX)            NULL
+  - MobileNo                       nvarchar(MAX)            NULL
+  - a_SubProject                   nvarchar(50)             NULL
+  - AllotmentStatus                varchar(50)              NULL
+  - FileStatus                     varchar(50)              NULL
+  - RegNo                          varchar(50)              NULL
+  - ProjectName                    varchar(50)              NULL
+  - Phase                          varchar(50)              NULL
+  - PlotPhase                      varchar(50)              NULL
+  - PlotStreet                     varchar(50)              NULL
+  - PlotSize                       varchar(50)              NULL
+  - PlotNumber                     varchar(50)              NULL
+
+TABLE: dbo.MultiFilePayments
+============================
+  - AccRefNo                       varchar(MAX)             NOT NULL
+  - InstrumentNo                   varchar(MAX)             NULL
+  - DsNo                           varchar(MAX)             NULL
+  - BankAppName                    varchar(MAX)             NULL
+  - BankAppNo                      varchar(MAX)             NULL
+  - AccountNo                      nvarchar(MAX)            NULL
+  - BankComments                   varchar(MAX)             NULL
+  - DsNo_A                         varchar(MAX)             NULL
+  - InstrumentNo_A                 varchar(MAX)             NULL
+  - VerifiedSource_A               varchar(MAX)             NULL
+  - EntryType_A                    varchar(MAX)             NULL
+  - BankAppName_A                  varchar(MAX)             NULL
+  - Comments_A                     varchar(MAX)             NULL
+  - ProjectName_A                  nchar(10)                NULL
+  - Debit                          float                    NULL
+  - BankRegNo                      nvarchar(MAX)            NULL
+  - BankName                       varchar(MAX)             NULL
+  - Credit_A                       nchar(10)                NULL
+  - RecordVerifiedBy               varchar(MAX)             NULL
+  - TimeDateVerification           varchar(50)              NULL
+  - UploadedBy                     varchar(50)              NULL
+  - DateTimeUpload                 datetime2                NULL
+  - BankVerificationDate           nchar(50)                NULL
+  - Balance                        float                    NULL
+
+TABLE: dbo.Projects
+===================
+  - ProjectId                      int                      PK, NOT NULL
+  - ProjectCode                    nvarchar(20)             NOT NULL
+  - ProjectName                    nvarchar(100)            NOT NULL
+  - IsActive                       bit                      NOT NULL, DEFAULT ((1))
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+
+TABLE: dbo.Users
+================
+  - UserId                         int                      PK, NOT NULL
+  - UserName                       nvarchar(100)            NOT NULL
+  - PasswordHash                   varbinary(64)            NOT NULL
+  - PasswordSalt                   varbinary(16)            NOT NULL
+  - HashAlgorithm                  nvarchar(30)             NOT NULL
+  - Role                           nvarchar(20)             NOT NULL
+  - DisplayName                    nvarchar(150)            NULL
+  - IsActive                       bit                      NOT NULL, DEFAULT ((1))
+  - MustChangePassword             bit                      NOT NULL, DEFAULT ((1))
+  - LastLoginAt                    datetime2                NULL
+  - CreatedAt                      datetime2                NOT NULL, DEFAULT (sysdatetime())
+  - CreatedBy                      int                      NULL
+  - UpdatedAt                      datetime2                NULL
+  - UpdatedBy                      int                      NULL
+  Foreign Keys:
+  FK FK_Users_CreatedBy: CreatedBy -> dbo.Users.UserId
+  FK FK_Users_UpdatedBy: UpdatedBy -> dbo.Users.UserId
+

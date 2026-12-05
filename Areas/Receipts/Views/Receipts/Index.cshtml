@@ -1,0 +1,175 @@
+@model Recipts_Verification.Models.ReceiptsIndexViewModel
+@{
+    ViewData["Title"] = "All Receipts";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">All Receipts</h1>
+        <p class="page-subtitle">@Model.TotalCount receipt(s)</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add Receipt</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<form method="get" class="filter-bar" asp-action="Index">
+    <div class="filter-bar__field filter-bar__field--grow">
+        <label for="search">Search</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Ref no, reg no, name, challan..." />
+    </div>
+    <div class="filter-bar__field">
+        <label for="projectId">Project</label>
+        <select id="projectId" name="projectId" class="form-select">
+            <option value="">All</option>
+            @foreach (var project in Model.Projects)
+            {
+                if (Model.ProjectId == project.Id)
+                {
+                    <option value="@project.Id" selected>@project.Name</option>
+                }
+                else
+                {
+                    <option value="@project.Id">@project.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="filter-bar__field">
+        <label for="bankId">Bank</label>
+        <select id="bankId" name="bankId" class="form-select">
+            <option value="">All</option>
+            @foreach (var bank in Model.Banks)
+            {
+                if (Model.BankId == bank.Id)
+                {
+                    <option value="@bank.Id" selected>@bank.Name</option>
+                }
+                else
+                {
+                    <option value="@bank.Id">@bank.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="filter-bar__field">
+        <label for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All</option>
+            @if (Model.Status == "Verified")
+            {
+                <option value="Verified" selected>Verified</option>
+            }
+            else
+            {
+                <option value="Verified">Verified</option>
+            }
+            @if (Model.Status == "Unverified")
+            {
+                <option value="Unverified" selected>Unverified</option>
+            }
+            else
+            {
+                <option value="Unverified">Unverified</option>
+            }
+        </select>
+    </div>
+    <div class="filter-bar__field">
+        <label for="dateFrom">From</label>
+        <input id="dateFrom" name="dateFrom" type="date" class="form-control"
+               value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="filter-bar__field">
+        <label for="dateTo">To</label>
+        <input id="dateTo" name="dateTo" type="date" class="form-control"
+               value="@(Model.DateTo?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="filter-bar__actions">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<div class="table-panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Bank</th>
+                <th>Account Ref</th>
+                <th>Applicant</th>
+                <th>Reg No</th>
+                <th class="text-end">Debit</th>
+                <th class="text-end">Credit</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr>
+                <td colspan="10" class="empty-state">No receipts found.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var item in Model.Items)
+            {
+                var statusClass = string.Equals(item.VerificationStatus, "Verified", StringComparison.OrdinalIgnoreCase)
+                    ? "badge-verified"
+                    : "badge-unverified";
+                <tr class="clickable-row"
+                    data-detail-url="@Url.Action("Details", "Receipts", new { id = item.BankDetailsId })"
+                    title="Double-click to open details">
+                    <td>@item.BankDetailsId</td>
+                    <td>@(item.ReceiptDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                    <td>@(item.ProjectName ?? "-")</td>
+                    <td>@(item.BankName ?? "-")</td>
+                    <td>@(item.AccountRefNo ?? "-")</td>
+                    <td>@(item.BankAppName ?? "-")</td>
+                    <td>@(item.BankRegNo ?? "-")</td>
+                    <td class="text-end">@item.Debit.ToString("N2")</td>
+                    <td class="text-end">@item.Credit.ToString("N2")</td>
+                    <td><span class="status-badge @statusClass">@(item.VerificationStatus ?? "Unverified")</span></td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Receipts pagination">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-secondary btn-sm"
+               asp-action="Index"
+               asp-route-page="@(Model.Page - 1)"
+               asp-route-search="@Model.Search"
+               asp-route-projectId="@Model.ProjectId"
+               asp-route-bankId="@Model.BankId"
+               asp-route-status="@Model.Status"
+               asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+               asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-outline-secondary btn-sm"
+               asp-action="Index"
+               asp-route-page="@(Model.Page + 1)"
+               asp-route-search="@Model.Search"
+               asp-route-projectId="@Model.ProjectId"
+               asp-route-bankId="@Model.BankId"
+               asp-route-status="@Model.Status"
+               asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+               asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))">Next</a>
+        }
+    </nav>
+}

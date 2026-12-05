@@ -1,0 +1,82 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    var editable = ViewData["AttachmentsEditable"] as bool? == true;
+    var attachment1 = Model.Attachments.FirstOrDefault(a => a.SlotNumber == 1);
+    var attachment2 = Model.Attachments.FirstOrDefault(a => a.SlotNumber == 2);
+
+    string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:0.#} KB";
+        return $"{bytes / (1024.0 * 1024.0):0.##} MB";
+    }
+}
+
+<section class="form-section form-section--lined @(editable ? "form-section--editable" : null)">
+    <div class="form-section__header">
+        <h2 class="form-section__title">5. Attachments</h2>
+    </div>
+    <p class="attachments-hint">Up to two files per receipt (PDF, images, Word, Excel, TXT — max 20 MB each).</p>
+
+    <div class="attachment-slots">
+        @for (byte slot = 1; slot <= 2; slot++)
+        {
+            var attachment = slot == 1 ? attachment1 : attachment2;
+            <div class="attachment-slot">
+                <div class="attachment-slot__title">Attachment @slot</div>
+
+                @if (attachment is not null)
+                {
+                    <div class="attachment-slot__file">
+                        <a asp-action="DownloadAttachment"
+                           asp-route-id="@Model.BankDetailsId"
+                           asp-route-attachmentId="@attachment.AttachmentId">
+                            @attachment.OriginalFileName
+                        </a>
+                        <span class="attachment-slot__meta">
+                            @FormatSize(attachment.FileSizeBytes)
+                            · @attachment.UploadedAt.ToString("dd-MMM-yyyy HH:mm")
+                            @if (!string.IsNullOrWhiteSpace(attachment.UploadedByName))
+                            {
+                                <text>· @attachment.UploadedByName</text>
+                            }
+                        </span>
+                    </div>
+
+                    @if (editable)
+                    {
+                        <form asp-action="DeleteAttachment" method="post" class="attachment-slot__actions">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.BankDetailsId" />
+                            <input type="hidden" name="attachmentId" value="@attachment.AttachmentId" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Remove attachment @slot?');">
+                                Remove
+                            </button>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <div class="attachment-slot__empty">No file uploaded</div>
+                }
+
+                @if (editable)
+                {
+                    <form asp-action="UploadAttachment"
+                          method="post"
+                          enctype="multipart/form-data"
+                          class="attachment-slot__upload">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.BankDetailsId" />
+                        <input type="hidden" name="slotNumber" value="@slot" />
+                        <input type="file" name="file" class="form-control form-control-sm" required />
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            @(attachment is null ? "Upload" : "Replace")
+                        </button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</section>

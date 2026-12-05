@@ -1,0 +1,26 @@
+@model Recipts_Verification.Models.BankDetailsFormModel
+@{
+    ViewData["Title"] = "Add Receipt";
+}
+
+<div class="page-toolbar">
+    <div>
+        <h1 class="page-title">Add Receipt</h1>
+        <p class="page-subtitle">Create a new BankDetails record</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+</div>
+
+<form asp-action="Create" method="post" class="form-panel">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_Form" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Receipt</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
